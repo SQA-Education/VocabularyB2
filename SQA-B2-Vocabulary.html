@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SQA Education · B2 Vocabulary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     SQA Education — B2 Vocabulary Study Tool
+     Single-file HTML. Built for GitHub Pages hosting.
+     ------------------------------------------------------------
+     HOW TO ADD / EDIT VOCABULARY:  see the SETS array in the
+     <script> block far below. Each set is plain data — no code
+     knowledge needed to add words.
+     ------------------------------------------------------------
+     IMAGES: image-based sets reference files in an  images/
+     folder next to this HTML file. Until images exist, the tool
+     shows the word itself as a clear text fallback, so every
+     mode still works today.
+     ------------------------------------------------------------
+     GOOGLE FORM: see the FORM_CONFIG block. Paste the B2 Form's
+     entry IDs there to turn on score reporting. Until then the
+     tool runs fully; it just skips the report step.
+     ============================================================ */
+
+  :root {
+    --bg: #f4f1ea;
+    --ink: #1d2421;
+    --paper: #fffdf7;
+    --line: #d8d2c2;
+    --moss: #2f5d4e;
+    --moss-lt: #e3ede8;
+    --clay: #bf5a36;
+    --gold: #caa24a;
+    --dim: #7a7568;
+    --slate: #516b8b;
+    --slate-lt: #e7ecf2;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--ink);
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(202,162,74,.10), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(47,93,78,.08), transparent 42%);
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--gold); color: var(--ink); }
+  button { font-family: var(--font-body); cursor: pointer; border: none;
+    transition: transform .12s ease, box-shadow .14s ease, background .15s ease, color .15s ease, border-color .15s ease; }
+  button:active { transform: translateY(1px); }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 22px 64px; }
+
+  header {
+    border-bottom: 1.5px solid var(--line);
+    padding: 22px 22px 16px;
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    max-width: 760px; margin: 0 auto;
+  }
+  .logo {
+    font-family: var(--font-display); font-size: 24px; font-weight: 600;
+    letter-spacing: -.01em; background: none; color: var(--ink); padding: 0;
+  }
+  .crumb { color: var(--dim); font-size: 13px; font-weight: 500; }
+  .pill {
+    margin-left: auto; font-size: 12px; color: var(--moss);
+    background: var(--moss-lt); padding: 5px 11px; border-radius: 20px; font-weight: 600;
+  }
+
+  h1.page {
+    font-family: var(--font-display); font-size: 33px; font-weight: 600;
+    line-height: 1.15; letter-spacing: -.02em; margin: 32px 0 8px;
+  }
+  p.lead { color: var(--dim); font-size: 15px; margin-bottom: 26px; max-width: 540px; }
+
+  /* set list */
+  .set-card {
+    width: 100%; text-align: left; background: var(--paper);
+    border: 1.5px solid var(--line); border-radius: 16px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px; margin-bottom: 12px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.02);
+  }
+  .set-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(29,36,33,.10); border-color: var(--moss); }
+  .set-badge {
+    width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff;
+  }
+  .set-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+  .set-meta { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  .set-arrow { margin-left: auto; font-size: 20px; font-weight: 600; color: var(--moss); }
+
+  /* mode chooser */
+  .mode-grid { display: grid; gap: 12px; }
+  .mode-card {
+    width: 100%; text-align: left; background: var(--paper);
+    border: 1.5px solid var(--line); border-radius: 15px; padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .mode-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(29,36,33,.10); }
+  .mode-letter {
+    width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 19px; font-weight: 700;
+  }
+  .mode-name { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+  .mode-desc { color: var(--dim); font-size: 13px; margin-top: 2px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-top: 28px; }
+  .topbar .label { font-size: 12.5px; color: var(--dim); font-weight: 600; }
+  .exit { background: none; color: var(--dim); font-size: 13px; font-weight: 600; padding: 4px; }
+  .exit:hover { color: var(--clay); }
+
+  .bar { height: 6px; background: var(--line); border-radius: 6px; margin-top: 12px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--moss); border-radius: 6px; transition: width .35s ease; }
+
+  /* flashcard */
+  .flip-outer { perspective: 1200px; margin-top: 24px; cursor: pointer; }
+  .flip { position: relative; width: 100%; height: 280px;
+    transform-style: preserve-3d; transition: transform .55s cubic-bezier(.2,.7,.2,1); }
+  .flip.on { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 20px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 0 32px; }
+  .face.front { background: var(--paper); border: 1.5px solid var(--line); box-shadow: 0 8px 26px rgba(29,36,33,.08); }
+  .face.back { background: var(--moss); transform: rotateY(180deg); box-shadow: 0 8px 26px rgba(29,36,33,.14); }
+  .kicker { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .term-lg { font-family: var(--font-display); font-size: 38px; font-weight: 600; margin-top: 10px; text-align: center; }
+  .def-lg { font-family: var(--font-display); font-size: 23px; font-weight: 500; margin-top: 12px;
+    color: #fff; text-align: center; line-height: 1.4; }
+  .def-num { font-family: var(--font-display); font-weight: 700; font-size: 96px;
+    color: #fff; text-align: center; line-height: 1; margin-top: 8px; }
+  .card-img { max-width: 200px; max-height: 150px; margin-top: 12px; border-radius: 12px; }
+  /* inline SVG illustrations */
+  .art { margin-top: 12px; }
+  .art svg { width: 100% !important; height: 100% !important; display: block; max-width: 100%; max-height: 100%; }
+  .face.back .art { background: #fff; border-radius: 12px; padding: 6px; }
+  /* color swatches (Colors set) */
+  .swatch { display: inline-block; border-radius: 12px; margin-top: 12px;
+    box-shadow: 0 2px 8px rgba(29,36,33,.15); }
+  .tile.def .art, .tile.def .swatch { margin-top: 0; }
+  .opt .art, .opt .swatch { margin-top: 0; vertical-align: middle; }
+
+  .row { display: flex; gap: 12px; margin-top: 22px; }
+  .btn { flex: 1; padding: 15px; border-radius: 13px; font-size: 15px; font-weight: 600; }
+  .btn-know { background: var(--moss); color: #fff; }
+  .btn-learn { background: var(--paper); border: 1.5px solid var(--clay); color: var(--clay); }
+  .btn-dark { background: var(--ink); color: #fff; width: 100%; padding: 15px; border-radius: 13px;
+    font-size: 15px; font-weight: 600; margin-top: 16px; }
+
+  /* quiz */
+  .qcard { margin-top: 24px; background: var(--paper); border: 1.5px solid var(--line);
+    border-radius: 18px; padding: 24px 22px; }
+  .qword { font-family: var(--font-display); font-size: 34px; font-weight: 600; margin: 8px 0 20px; }
+  .opts { display: grid; gap: 10px; }
+  .opt { text-align: left; padding: 13px 15px; border-radius: 11px; background: var(--bg);
+    border: 1.5px solid var(--line); color: var(--ink); font-size: 14.5px; font-weight: 500; line-height: 1.4; }
+  .opt.correct { background: var(--moss-lt); border-color: var(--moss); color: var(--moss); }
+  .opt.wrong { background: #f6e3dc; border-color: var(--clay); color: var(--clay); }
+  .opt .tick { float: right; }
+  .speak { margin-top: 16px; background: var(--moss-lt); color: var(--moss); border: 1.5px solid var(--moss);
+    padding: 9px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .speak:hover { background: var(--moss); color: #fff; }
+  .speak:active { transform: scale(.97); }
+  .listen-big { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    margin: 16px auto 2px; background: var(--slate); color: #fff; border: none; border-radius: 18px;
+    width: 148px; height: 116px; font-size: 42px; line-height: 1; cursor: pointer;
+    box-shadow: 0 8px 20px rgba(81,107,139,.25); }
+  .listen-big span { font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+  .listen-big:hover { filter: brightness(1.07); }
+  .listen-big:active { transform: scale(.97); }
+
+  /* matching */
+  .match-grid { display: flex; gap: 12px; margin-top: 18px; }
+  .match-col { display: grid; gap: 9px; flex: 1; align-content: start; }
+  .tile { padding: 13px 12px; border-radius: 11px; border: 1.5px solid var(--line);
+    background: var(--paper); color: var(--ink); line-height: 1.35; }
+  .tile.term { font-family: var(--font-display); font-size: 16px; font-weight: 600; text-align: center; }
+  .tile.def { font-size: 12.5px; font-weight: 500; text-align: left; min-height: 56px; }
+  .tile.sel { background: var(--moss); color: #fff; border-color: var(--moss); }
+  .tile.matched { background: var(--moss-lt); color: rgba(47,93,78,.45); opacity: .55; cursor: default; }
+  .tile.bad { background: #f6e3dc; color: var(--clay); border-color: var(--clay); }
+
+  /* result */
+  .result { max-width: 460px; margin: 56px auto 0; text-align: center; }
+  .result .check { width: 62px; height: 62px; border-radius: 50%; background: var(--moss);
+    margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; color: #fff; }
+  .result h2 { font-family: var(--font-display); font-size: 27px; font-weight: 600; margin-bottom: 10px; }
+  .result p { color: var(--dim); font-size: 15px; margin-bottom: 4px; }
+
+  .name-input {
+    width: 100%; padding: 13px 15px; border-radius: 11px; border: 1.5px solid var(--line);
+    font-size: 15px; font-family: var(--font-body); background: var(--paper); color: var(--ink); margin-top: 6px;
+  }
+  .name-input:focus { outline: 2px solid var(--moss); outline-offset: 1px; }
+
+  .note {
+    margin-top: 28px; padding: 13px 15px; background: var(--moss-lt);
+    border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px;
+    color: var(--moss); line-height: 1.5;
+  }
+  .reset { margin-top: 18px; background: none; color: var(--dim); font-size: 12.5px;
+    text-decoration: underline; text-underline-offset: 3px; padding: 2px; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise .4s ease both; }
+
+  @media (max-width: 480px) {
+    h1.page { font-size: 27px; }
+    .term-lg { font-size: 32px; }
+    .qword { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="logo" onclick="go({name:'home'})">SQA Education</button>
+  <span class="crumb">B2 · Vocabulary Practice</span>
+  <span class="pill" id="head-pill">Level B2</span>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ================================================================
+   FORM_CONFIG — Google Form score reporting
+   ----------------------------------------------------------------
+   To turn on teacher reporting:
+   1. Create a NEW B2 Google Form with 3 short-answer questions:
+        Student name | Set | Score
+   2. Open the form, click the three-dot menu > "Get pre-filled link"
+   3. Fill dummy answers, copy the link, read the entry.XXXX IDs
+   4. Paste the form ID and the three entry IDs below, set enabled:true
+   Until enabled is true, the tool runs fully and simply skips
+   the reporting step.
+   ================================================================ */
+const FORM_CONFIG = {
+  enabled: true,
+  formId: "1FAIpQLSdFk6xabEtBa6BbspiZeZCqPfjHfw3fo6JyOtjCu8dOFj2izg",
+  entryName: "entry.1100310467",           // same three entry IDs used across all levels
+  entrySet: "entry.1988772705",
+  entryScore: "entry.1275573724",
+};
+
+/* ================================================================
+   SETS — the C1 vocabulary. Add or edit sets here.
+   ----------------------------------------------------------------
+   Each set:
+     id    : short unique string (no spaces)
+     name  : shown to students
+     type  : "text"  -> definition side is text
+             "image" -> definition side is a picture
+     cards : list of { term, def, img }
+        term : the vocabulary word/phrase
+        def  : the text definition  (used by "text" sets, and as
+               the fallback label for "image" sets with no picture)
+        img  : image filename in the images/ folder (image sets).
+               Leave "" until the picture exists — the tool will
+               show the def text instead so every mode still works.
+   ================================================================ */
+const SVG_ART = {};
+
+const SETS = [
+  { id: "greetings", name: "Set 1 · Greetings & Polite Expressions", type: "text",
+    cards: [
+      {"term": "How are you doing today?", "def": "A way to ask how someone is feeling today; they might say they're busy, well, tired, or great.", "ex": "How are you doing today? You look like you're in a good mood."},
+      {"term": "How have you been?", "def": "A way to ask how someone has been doing lately, often when you haven't seen them in a while.", "ex": "How have you been? It must be a year since we last met."},
+      {"term": "How was your weekend?", "def": "A way to ask about someone's experiences over the weekend.", "ex": "How was your weekend? Did you do anything fun?"},
+      {"term": "Good to see you!", "def": "A friendly way to show you're happy to see someone, especially after some time apart.", "ex": "Good to see you! It's been far too long."},
+      {"term": "Nice to meet you.", "def": "Something you say when meeting someone for the first time, usually after introductions.", "ex": "Nice to meet you. I've heard a lot about you."},
+      {"term": "Busy day ahead?", "def": "A casual way to ask whether someone has a busy day planned.", "ex": "You're in early — busy day ahead?"},
+      {"term": "I was wondering if you could", "def": "A polite way to ask someone for help.", "ex": "I was wondering if you could help me find the supermarket."},
+      {"term": "Would it be possible to", "def": "A polite way to ask a colleague for help; a little more formal than 'I was wondering if you could'.", "ex": "Would it be possible to get the link for last week's homework?"},
+      {"term": "Can I help you with anything?", "def": "A polite way to offer help to someone who looks lost or unsure.", "ex": "Can I help you with anything? You look a little lost."},
+      {"term": "You're welcome.", "def": "A common reply after someone thanks you.", "ex": "You're welcome. I'm glad I could help."},
+      {"term": "Don't mention it.", "def": "A casual reply to thanks, like 'You're welcome'.", "ex": "Don't mention it. It was no trouble at all."},
+      {"term": "No problem at all.", "def": "A relaxed reply to thanks, or when agreeing to help.", "ex": "No problem at all. Happy to lend a hand."},
+    ],
+  },
+  { id: "work-sched", name: "Set 2 · Work & Scheduling", type: "text",
+    cards: [
+      {"term": "conflict", "def": "A disagreement or clash between people's interests, ideas, or opinions.", "ex": "There was a conflict between the two teams over the budget."},
+      {"term": "deadline", "def": "The latest time or date by which something must be finished.", "ex": "We have to meet the deadline by Friday afternoon."},
+      {"term": "prioritize", "def": "To organize or deal with tasks according to their importance.", "ex": "You need to prioritize the most urgent emails first."},
+      {"term": "adjust", "def": "To change something slightly to get the result you want.", "ex": "She had to adjust her schedule to fit the new meeting."},
+      {"term": "reschedule", "def": "To arrange for something to happen at a different time than planned.", "ex": "Can we reschedule the call to Thursday instead?"},
+      {"term": "handle", "def": "To deal with a situation or problem.", "ex": "He can handle several problems at the same time."},
+      {"term": "update", "def": "The latest information or news about something.", "ex": "Here is a quick update on the project's progress."},
+      {"term": "make up (hours)", "def": "To work extra time to compensate for hours you missed.", "ex": "I left early on Monday, so I need to make up the hours later this week."},
+      {"term": "timesheet", "def": "A record of the hours someone has worked.", "ex": "Please fill in your timesheet at the end of each week."},
+      {"term": "understanding", "def": "Able to know how others feel; sympathetic.", "ex": "My manager was very understanding when I explained the situation."},
+      {"term": "accordingly", "def": "In a fitting or appropriate way.", "ex": "Read the instructions and act accordingly."},
+    ],
+  },
+  { id: "small-talk", name: "Set 3 · Small Talk", type: "text",
+    cards: [
+      {"term": "Nice day, isn't it?", "def": "A common remark about the weather to start a conversation.", "ex": "Nice day, isn't it? Not a cloud in the sky."},
+      {"term": "Long time no see.", "def": "A phrase meaning it's been a while since you last met.", "ex": "Long time no see. How have you been keeping?"},
+      {"term": "How are the kids?", "def": "A friendly question about someone's children.", "ex": "How are the kids? They must be getting big now."},
+      {"term": "Any big plans for the weekend?", "def": "A question about someone's upcoming weekend.", "ex": "Any big plans for the weekend? Or just a quiet one?"},
+    ],
+  },
+  { id: "workplace", name: "Set 4 · The Workplace / Starting a Job", type: "text",
+    cards: [
+      {"term": "commute", "def": "The journey to and from work.", "ex": "Her daily commute takes about forty minutes by train."},
+      {"term": "receptionist", "def": "A person employed to greet visitors and manage calls.", "ex": "The receptionist asked us to wait in the lobby."},
+      {"term": "report to", "def": "To be supervised by someone; to answer to.", "ex": "In this role you will report to the regional manager."},
+      {"term": "HR (Human Resources)", "def": "The department responsible for hiring, staff administration, and training.", "ex": "If you have a question about your contract, ask HR."},
+      {"term": "take a seat", "def": "A polite way of asking someone to sit down.", "ex": "Please take a seat while the manager finishes a call."},
+      {"term": "recruitment manager", "def": "A person responsible for hiring new employees.", "ex": "The recruitment manager will call you about the interview."},
+      {"term": "administrative duties", "def": "Tasks related to office management and organization.", "ex": "Her administrative duties include filing and scheduling."},
+      {"term": "staff pass", "def": "An identification card employees use for access.", "ex": "You'll need your staff pass to enter the building."},
+      {"term": "to be gone for", "def": "To be away or absent for a period of time.", "ex": "I'll be gone for two weeks on holiday in July."},
+      {"term": "settle in", "def": "To become familiar and comfortable in a new place.", "ex": "It took me a month to settle in at the new office."},
+      {"term": "paperwork", "def": "Documents or forms that must be completed.", "ex": "There's a lot of paperwork to finish on your first day."},
+      {"term": "regional", "def": "Relating to a particular region.", "ex": "She was promoted to a regional sales position."},
+      {"term": "restructured", "def": "Reorganized or changed in structure.", "ex": "The company restructured its departments last year."},
+      {"term": "fit in", "def": "To feel comfortable and accepted in a group.", "ex": "The new intern quickly began to fit in with the team."},
+    ],
+  },
+  { id: "negotiating", name: "Set 5 · Negotiating & Collaborating", type: "text",
+    cards: [
+      {"term": "negotiate", "def": "To discuss something to try to reach an agreement.", "ex": "The two sides met to negotiate a fair contract."},
+      {"term": "consider", "def": "To think about something carefully before deciding.", "ex": "Please consider all the options before you choose."},
+      {"term": "proceed", "def": "To go ahead with something; to keep going.", "ex": "Once everyone agrees, we can proceed with the plan."},
+      {"term": "to split", "def": "To divide responsibility or cost among people.", "ex": "Let's split the work evenly between the two teams."},
+      {"term": "arrange", "def": "To put in a certain order; to organize.", "ex": "Could you arrange the meeting for next Tuesday?"},
+      {"term": "to swap", "def": "To give something and get something in return.", "ex": "We can swap shifts if Friday doesn't suit you."},
+      {"term": "timeline", "def": "A plan showing when stages of a process should be done.", "ex": "The project timeline shows three phases over six months."},
+      {"term": "contribution", "def": "The act of giving or doing something to help.", "ex": "Everyone's contribution made the event a success."},
+      {"term": "urgency", "def": "Importance that requires quick action.", "ex": "There's a real urgency to resolve this before the launch."},
+      {"term": "equipment", "def": "Tools needed to do something or perform a service.", "ex": "The team ordered new equipment for the lab."},
+      {"term": "alternate", "def": "To go back and forth; to take turns.", "ex": "We alternate between morning and evening shifts each week."},
+      {"term": "suggestion", "def": "An idea about what someone should do.", "ex": "Can I make a suggestion about the layout?"},
+      {"term": "to fix", "def": "To repair or correct something.", "ex": "An engineer came to fix the broken printer."},
+    ],
+  },
+  { id: "apologies", name: "Set 6 · Apologies & Reconciliation", type: "text",
+    cards: [
+      {"term": "apology", "def": "A statement saying you are sorry for something you did wrong.", "ex": "He offered a sincere apology for being late."},
+      {"term": "clarification", "def": "The act of making something clearer or easier to understand.", "ex": "I asked for clarification on the new rules."},
+      {"term": "resolution", "def": "A solution to a problem or disagreement.", "ex": "They finally reached a resolution after a long talk."},
+      {"term": "miscommunication", "def": "A failure to communicate clearly, leading to confusion.", "ex": "The mix-up was caused by a simple miscommunication."},
+      {"term": "fault/blame", "def": "Responsibility for a mistake or problem.", "ex": "She admitted the mistake was her fault."},
+      {"term": "reconciliation", "def": "The act of making peace after a disagreement.", "ex": "The meeting led to a reconciliation between the partners."},
+      {"term": "remorse", "def": "A strong feeling of being sorry for something bad you did.", "ex": "He showed deep remorse for hurting his friend."},
+      {"term": "regret", "def": "A feeling of sadness about something you did or didn't do.", "ex": "She felt some regret about leaving the job so soon."},
+      {"term": "forgiveness", "def": "The act of stopping feeling angry toward someone for a mistake.", "ex": "He asked for forgiveness and promised to do better."},
+    ],
+  },
+  { id: "health", name: "Set 7 · Health & Wellness", type: "text",
+    cards: [
+      {"term": "nutrition", "def": "Eating a healthy, balanced diet that supports health and growth.", "ex": "Good nutrition is the foundation of a healthy life."},
+      {"term": "wellness", "def": "Being in good physical and mental health.", "ex": "The company started a wellness program for its staff."},
+      {"term": "diet", "def": "The kinds of food a person usually eats.", "ex": "A healthy diet includes plenty of fruit and vegetables."},
+      {"term": "lean proteins", "def": "Protein sources low in fat, such as chicken, fish, and beans.", "ex": "She fills her plate with lean proteins and vegetables."},
+      {"term": "cardio", "def": "Exercise that raises your heart rate and improves heart health.", "ex": "Running is a great form of cardio."},
+      {"term": "strength training", "def": "Physical exercise that builds muscle strength.", "ex": "He does strength training at the gym twice a week."},
+      {"term": "immune", "def": "Resistant to a particular infection or toxin.", "ex": "Eating well helps keep your immune system strong."},
+      {"term": "whole grains", "def": "Grains that haven't been milled, like brown rice, oats, and quinoa.", "ex": "Try to choose whole grains instead of white bread."},
+      {"term": "balanced", "def": "Keeping or showing a good balance; in good proportion.", "ex": "She keeps a balanced mix of work and rest."},
+      {"term": "concentration", "def": "Focus or attention directed toward something.", "ex": "Good sleep improves your concentration during the day."},
+      {"term": "commit", "def": "To pledge or promise to do something.", "ex": "I want to commit to exercising every morning."},
+      {"term": "cut down on", "def": "To reduce the amount of something.", "ex": "The doctor told me to cut down on salt."},
+      {"term": "workouts", "def": "Sessions of physical exercise or training.", "ex": "Her morning workouts last about thirty minutes."},
+      {"term": "lifestyle", "def": "The way you live and use your time and energy.", "ex": "He made a healthier lifestyle his main goal this year."},
+      {"term": "challenging", "def": "Difficult in a way that tests your ability or effort.", "ex": "Changing old habits can be really challenging at first."},
+    ],
+  },
+  { id: "feelings", name: "Set 8 · Feelings & Emotions", type: "text",
+    cards: [
+      {"term": "comfortable", "def": "Feeling physically relaxed and content.", "ex": "I felt comfortable and at ease in the new office."},
+      {"term": "proud", "def": "Feeling pleasure or satisfaction from an achievement.", "ex": "She was proud of finishing the marathon."},
+      {"term": "surprised", "def": "Feeling shocked because of something unexpected.", "ex": "We were surprised by the sudden change of plan."},
+      {"term": "annoyed", "def": "Feeling slightly angry or irritated.", "ex": "He was annoyed by the constant noise next door."},
+      {"term": "bored", "def": "Feeling uninterested or lacking enthusiasm.", "ex": "The students looked bored during the long lecture."},
+      {"term": "confused", "def": "Feeling uncertain or puzzled.", "ex": "I was confused by the complicated instructions."},
+      {"term": "devastated", "def": "Feeling extreme sorrow or shock.", "ex": "She was devastated when she heard the sad news."},
+      {"term": "disappointed", "def": "Feeling sad about a result.", "ex": "He was disappointed with his exam results."},
+      {"term": "frustrated", "def": "Feeling upset because you can't reach a goal.", "ex": "I get frustrated when the internet keeps cutting out."},
+      {"term": "jealous", "def": "Wanting what someone else has.", "ex": "He felt jealous of his friend's new car."},
+      {"term": "nervous", "def": "Feeling anxious or uneasy about a situation.", "ex": "She was nervous before her first interview."},
+      {"term": "shocked", "def": "Feeling intense surprise or disbelief.", "ex": "We were shocked by how quickly the storm arrived."},
+    ],
+  },
+  { id: "stress", name: "Set 9 · Stress Relief & Coping", type: "text",
+    cards: [
+      {"term": "meditate", "def": "To clear and focus your mind to relax and calm down.", "ex": "She likes to meditate for ten minutes each morning."},
+      {"term": "breathe deeply", "def": "To inhale and exhale slowly to reduce stress.", "ex": "When you feel anxious, try to breathe deeply."},
+      {"term": "mindfulness", "def": "Being fully present and engaged in the moment.", "ex": "Practicing mindfulness helps him stay calm under pressure."},
+      {"term": "relax", "def": "To make or become less tense or anxious.", "ex": "After a long week, I just want to relax at home."},
+      {"term": "take a break", "def": "To pause an activity to rest.", "ex": "Let's take a break and get some fresh air."},
+      {"term": "therapy", "def": "Treatment to relieve a mental or physical condition, often by talking to a professional.", "ex": "She started therapy to deal with her stress."},
+      {"term": "calm-down", "def": "To relax after being angry or upset.", "ex": "Take a few deep breaths to calm-down when you feel angry."},
+      {"term": "self-care", "def": "Things people do to maintain their physical and mental health.", "ex": "Getting enough sleep is an important part of self-care."},
+      {"term": "unwind", "def": "To relax after a period of work or stress.", "ex": "Reading helps me unwind at the end of the day."},
+      {"term": "talk it out", "def": "To discuss problems or feelings with someone as a way of coping.", "ex": "If something is bothering you, it helps to talk it out."},
+      {"term": "journal", "def": "To write in a diary regularly to process thoughts and emotions.", "ex": "She likes to journal before going to bed."},
+      {"term": "let go", "def": "To stop holding on to stress, worries, or negative emotions.", "ex": "Sometimes you just have to let go of small worries."},
+    ],
+  },
+  { id: "present-perfect", name: "Set 10 · Present Perfect Practice", type: "text", drill:true,
+    cards: [
+      {"term": "has done", "def": "Present perfect of 'do' — '… a lot of cardio this week'.", "ex": "She _______ (do) a lot of cardio this week to improve her overall fitness."},
+      {"term": "have practiced", "def": "Present perfect of 'practice' — '… yoga every morning'.", "ex": "They _______ (practice) yoga every morning for the last six months as part of their wellness routine."},
+      {"term": "haven't done", "def": "Present perfect negative of 'do' — '… strength training'.", "ex": "I _______ (not do) strength training regularly, but I've just started this month."},
+      {"term": "hasn't tried", "def": "Present perfect negative of 'try' — '… any form of therapy'.", "ex": "He _______ (not try) any form of therapy yet, even though his back pain has been bothering him for months."},
+      {"term": "have become", "def": "Present perfect of 'become' — '… mindful of our sleep'.", "ex": "We _______ (become) mindful of our sleep habits recently, and it has helped us feel more energized."},
+      {"term": "have committed", "def": "Present perfect of 'commit' — '… to cut down on sugar'.", "ex": "I _______ (commit) to cut down on sugar this year, but it's been difficult!"},
+      {"term": "have gone", "def": "Present perfect of 'go' — '… to the gym five days a week'.", "ex": "They _______ (go) to the gym five days a week, and it has really paid off in terms of their fitness."},
+      {"term": "have eaten", "def": "Present perfect of 'eat' — '… well recently'.", "ex": "You _______ (eat) well recently. Have you been following a balanced diet?"},
+      {"term": "have committed", "def": "Present perfect of 'commit' — '… to take better care of my health'.", "ex": "I _______ (commit) to take better care of my health after my doctor's advice last month."},
+      {"term": "has improved", "def": "Present perfect of 'improve' — '… his mental health'.", "ex": "He _______ (improve) his mental health with regular meditation and mindfulness practices."},
+      {"term": "haven't experienced", "def": "Present perfect negative of 'experience' — '… any chronic problems'.", "ex": "We _______ (not experience) any chronic health problems lately, which is a huge relief."},
+      {"term": "have reduced", "def": "Present perfect of 'reduce' — '… a lot of stress lately'.", "ex": "They _______ (reduce) a lot of stress lately by practicing mindfulness techniques."},
+      {"term": "have worked", "def": "Present perfect of 'work' — '… to stay in shape'.", "ex": "I _______ (work) to stay in shape since I started working from home, and I feel great!"},
+      {"term": "have cut down on", "def": "Present perfect of 'cut down on' — '… a lot of junk food'.", "ex": "The doctor scared me, so I _______ (cut down on) a lot of junk food recently, and I need to make some other changes."},
+      {"term": "have found", "def": "Present perfect of 'find' — '… a way to unwind'.", "ex": "They _______ (find) a way to unwind, so they go for long walks in nature every weekend."},
+    ],
+  },
+  { id: "healthcare", name: "Set 11 · Healthcare & Medical Visits", type: "text",
+    cards: [
+      {"term": "preventive care", "def": "Healthcare meant to prevent illness before it happens.", "ex": "Regular checkups are an important part of preventive care."},
+      {"term": "screening", "def": "Medical tests to check for diseases early.", "ex": "Doctors recommend regular screening for early signs of illness."},
+      {"term": "annual physical", "def": "A yearly medical exam by a doctor.", "ex": "I booked my annual physical for next month."},
+      {"term": "blood work", "def": "Laboratory tests done on blood samples.", "ex": "The nurse took some blood work during my visit."},
+      {"term": "cholesterol", "def": "A substance in the blood that can cause heart problems.", "ex": "His doctor said his cholesterol was a little high."},
+      {"term": "blood pressure", "def": "The force of blood against the artery walls.", "ex": "The nurse checked my blood pressure before the exam."},
+      {"term": "symptoms", "def": "Signs that show you might be sick.", "ex": "Tell the doctor about any symptoms you've noticed."},
+      {"term": "diagnosis", "def": "What disease or condition a doctor says you have.", "ex": "The doctor gave a clear diagnosis after the tests."},
+      {"term": "treatment", "def": "Medical care to cure or help a condition.", "ex": "There are several treatment options for this condition."},
+      {"term": "vaccination", "def": "A shot to prevent disease.", "ex": "She got her flu vaccination at the pharmacy."},
+      {"term": "chronic condition", "def": "A long-lasting health problem.", "ex": "Diabetes is a chronic condition that needs daily care."},
+      {"term": "side effects", "def": "Unwanted effects from medicine.", "ex": "This medicine may have a few mild side effects."},
+      {"term": "prescription", "def": "A doctor's written order for medicine.", "ex": "I need to pick up my prescription from the chemist."},
+      {"term": "over-the-counter", "def": "Medicine you can buy without a prescription.", "ex": "You can buy this painkiller over-the-counter."},
+      {"term": "dosage", "def": "How much medicine to take.", "ex": "Always follow the dosage printed on the label."},
+      {"term": "follow-up appointment", "def": "A scheduled appointment after the first one.", "ex": "The doctor scheduled a follow-up appointment for next week."},
+      {"term": "health care provider", "def": "A licensed professional such as a doctor, nurse, or pharmacist.", "ex": "Ask your health care provider before changing any medicine."},
+    ],
+  },
+  { id: "habits", name: "Set 12 · Habits & Lifestyle Change", type: "text",
+    cards: [
+      {"term": "transformation", "def": "A big change from one thing to another.", "ex": "Losing the weight was a complete transformation for him."},
+      {"term": "quit doing something", "def": "To stop doing something completely.", "ex": "It's hard to quit doing something you've done for years."},
+      {"term": "junk food", "def": "Unhealthy food like chips, candy, and fast food.", "ex": "He's trying to eat less junk food this month."},
+      {"term": "skip meals", "def": "To not eat when you should.", "ex": "Don't skip meals, even when you're busy."},
+      {"term": "stay up late", "def": "To go to bed very late at night.", "ex": "I try not to stay up late on work nights."},
+      {"term": "feel/be exhausted", "def": "Extremely tired.", "ex": "By the end of a long shift I feel exhausted."},
+      {"term": "progress", "def": "Improvement or getting better at something.", "ex": "She's making good progress with her new routine."},
+      {"term": "challenge", "def": "A difficulty.", "ex": "Staying motivated is the biggest challenge."},
+      {"term": "setback", "def": "Something that delays progress or makes things worse.", "ex": "A minor injury was a small setback in his training."},
+      {"term": "processed foods", "def": "Foods changed from their natural state, often with chemicals.", "ex": "Try to eat fewer processed foods and more fresh ones."},
+      {"term": "cravings", "def": "Strong desires for specific foods, usually unhealthy ones.", "ex": "Late at night she gets cravings for chocolate."},
+      {"term": "struggling with", "def": "Having difficulty dealing with something.", "ex": "He's been struggling with his sleep schedule lately."},
+      {"term": "tracking progress", "def": "Recording and monitoring your improvement over time.", "ex": "Tracking progress in a journal keeps her motivated."},
+      {"term": "celebrating something", "def": "Feeling good about an achievement.", "ex": "Celebrating something small, like a week without sweets, helps you keep going."},
+    ],
+  },
+  { id: "jobsearch", name: "Set 13 · Job Search & Employment Types", type: "text",
+    cards: [
+      {"term": "job portal", "def": "A website where employers post jobs and seekers apply.", "ex": "She found the opening on a popular job portal."},
+      {"term": "applicant tracking system (ATS)", "def": "Software companies use to screen and manage job applications.", "ex": "Many firms use an applicant tracking system to filter resumes."},
+      {"term": "job alert", "def": "A notification about new jobs matching your criteria.", "ex": "He set up a job alert for marketing roles."},
+      {"term": "remote work", "def": "A job that lets you work from home or elsewhere.", "ex": "Remote work lets her live far from the office."},
+      {"term": "hybrid job", "def": "A job that combines office and remote work.", "ex": "A hybrid job means three days in the office and two at home."},
+      {"term": "entry-level", "def": "A job needing little or no experience, for beginners.", "ex": "She applied for an entry-level position after graduating."},
+      {"term": "mid-level", "def": "A job needing a few years of experience and more responsibility.", "ex": "He's ready to move into a mid-level role."},
+      {"term": "full-time", "def": "A job of around 40 hours per week.", "ex": "They offered her a full-time position with benefits."},
+      {"term": "part-time", "def": "A job with fewer hours than full-time, usually under 30 a week.", "ex": "He took a part-time job while studying."},
+      {"term": "contract", "def": "A job with a set duration, often project-based.", "ex": "She signed a six-month contract with the agency."},
+      {"term": "freelance", "def": "Self-employed work, often short-term for many clients.", "ex": "He does freelance design work for several clients."},
+    ],
+  },
+  { id: "resumes", name: "Set 14 · Resumes & Applications", type: "text",
+    cards: [
+      {"term": "resume", "def": "A short document showing your work history, skills, and education.", "ex": "Update your resume before applying for the job."},
+      {"term": "CV (Curriculum Vitae)", "def": "A longer document detailing your work, education, and achievements.", "ex": "In Europe, many people send a CV instead of a resume."},
+      {"term": "cover letter", "def": "A short letter sent with your resume explaining why you fit the job.", "ex": "Her cover letter explained why she wanted the role."},
+      {"term": "experience", "def": "Past work or activities that help you do a job well.", "ex": "The job requires three years of experience."},
+      {"term": "references", "def": "People who can speak well of your work to help you get a job.", "ex": "Please provide two references with your application."},
+      {"term": "achievements", "def": "Things you've done well or goals you've reached.", "ex": "List your main achievements at the top of your resume."},
+      {"term": "hiring manager", "def": "The person who chooses and interviews people for a job.", "ex": "The hiring manager will contact you next week."},
+      {"term": "vacancy", "def": "A job that is open and needs someone.", "ex": "There's a vacancy in the sales department."},
+      {"term": "job seeker", "def": "A person who is looking for a job.", "ex": "The website is free for any job seeker to use."},
+      {"term": "keywords", "def": "Important words in job ads or resumes that show a good fit.", "ex": "Use keywords from the advert in your resume."},
+      {"term": "assessment", "def": "A test or check of what someone knows or can do.", "ex": "Candidates must complete a short online assessment."},
+      {"term": "unqualified", "def": "Not having the right skills, education, or experience.", "ex": "He felt unqualified for such a senior role."},
+      {"term": "candidate", "def": "A person who applies for a job.", "ex": "Each candidate was interviewed for thirty minutes."},
+      {"term": "qualifications", "def": "The education, skills, and experience needed for a job.", "ex": "She has all the qualifications listed in the advert."},
+      {"term": "requirements", "def": "Things you must do or have.", "ex": "Read the job requirements carefully before applying."},
+    ],
+  },
+  { id: "interviews", name: "Set 15 · Interviews & Credentials", type: "text",
+    cards: [
+      {"term": "portfolio", "def": "A collection of your best work.", "ex": "The designer brought a portfolio of her best work."},
+      {"term": "interview", "def": "A meeting to discuss a job opportunity.", "ex": "He felt prepared for the interview this morning."},
+      {"term": "networking", "def": "Making professional connections.", "ex": "Networking helped her find her current job."},
+      {"term": "degree", "def": "An academic title from a university.", "ex": "She earned a degree in computer science."},
+      {"term": "certification", "def": "Official proof of specific skills.", "ex": "He completed a certification in project management."},
+      {"term": "skillset", "def": "The range of abilities a person has.", "ex": "Her skillset matches the job perfectly."},
+      {"term": "training", "def": "Learning job-specific skills.", "ex": "New staff receive two weeks of training."},
+    ],
+  },
+  { id: "strengths", name: "Set 16 · Personal Qualities & Strengths", type: "text",
+    cards: [
+      {"term": "entrepreneurial", "def": "Good at starting businesses.", "ex": "She has an entrepreneurial mind and lots of ideas."},
+      {"term": "detail-oriented", "def": "Focusing carefully on small details.", "ex": "A detail-oriented worker rarely makes careless mistakes."},
+      {"term": "collaborative", "def": "Working well with others.", "ex": "He has a collaborative approach to every project."},
+      {"term": "creative", "def": "Good at making new ideas.", "ex": "The team needs a creative thinker for this campaign."},
+      {"term": "empathetic", "def": "Understanding other people's feelings.", "ex": "An empathetic manager listens to her staff."},
+      {"term": "passionate", "def": "Very enthusiastic about something.", "ex": "He's passionate about helping new employees."},
+      {"term": "problem solver", "def": "Someone good at finding solutions.", "ex": "We're looking for a strong problem solver."},
+      {"term": "flexible", "def": "Easily adapts to changes.", "ex": "She's flexible about working different hours."},
+      {"term": "patient", "def": "Staying calm during delays or difficulty.", "ex": "A good teacher must be patient with beginners."},
+      {"term": "honest", "def": "Always telling the truth.", "ex": "Employers value an honest employee."},
+      {"term": "dedicated", "def": "Strongly committed to tasks.", "ex": "He's a dedicated worker who never gives up."},
+      {"term": "positive", "def": "Expecting good things.", "ex": "She keeps a positive attitude even under pressure."},
+      {"term": "leadership skills", "def": "The ability to guide others.", "ex": "The role requires strong leadership skills."},
+      {"term": "team player", "def": "Someone who works well in a group.", "ex": "Managers love a reliable team player."},
+      {"term": "writing skills", "def": "The ability to write clearly and well.", "ex": "The job needs excellent writing skills."},
+      {"term": "expert", "def": "Very skilled in a specific area.", "ex": "She's an expert in digital marketing."},
+    ],
+  },
+  { id: "weaknesses", name: "Set 17 · Weaknesses & Self-Awareness", type: "text",
+    cards: [
+      {"term": "self-critical", "def": "Judging yourself harshly.", "ex": "He's very self-critical about his own work."},
+      {"term": "insecure", "def": "Lacking self-confidence.", "ex": "She felt insecure during her first week."},
+      {"term": "disorganized", "def": "Not well-ordered.", "ex": "His desk is messy because he's a little disorganized."},
+      {"term": "procrastinator", "def": "Someone who often delays tasks.", "ex": "As a procrastinator, he leaves things until the last minute."},
+      {"term": "uncomfortable with public speaking", "def": "Nervous about speaking to groups.", "ex": "She admitted she's uncomfortable with public speaking."},
+      {"term": "uncomfortable with delegating", "def": "Disliking giving tasks to others.", "ex": "New managers are often uncomfortable with delegating tasks."},
+      {"term": "risk-averse", "def": "Avoids taking risks.", "ex": "A risk-averse investor prefers safe choices."},
+      {"term": "competitive", "def": "Always tries to win.", "ex": "He's very competitive and hates to lose."},
+      {"term": "sensitive/emotional", "def": "Feels emotions strongly.", "ex": "She can be quite sensitive about criticism."},
+      {"term": "introvert/extrovert", "def": "Very shy or very outgoing.", "ex": "He's more of an introvert than a party-goer."},
+      {"term": "lacks experience", "def": "Doesn't yet have much work history or practical knowledge in an area.", "ex": "She's talented but still lacks experience in management."},
+    ],
+  },
+];
+
+/* ================================================================
+   ENGINE — no need to edit below this line to add vocabulary.
+   ================================================================ */
+const SET_COLORS = ["#2f5d4e", "#bf5a36", "#caa24a", "#516b8b", "#8a5a7a", "#5a7d52", "#9c5f52", "#3f7068", "#b07d2a", "#6a6f9c", "#7d5a86", "#4f7d6a", "#a85a48", "#5f7a8c", "#8c6f3a", "#6b8a52", "#7a5f4a"];
+
+/* ---- 8-WEEK STUDY PLAN (C1) ----------------------------------------------
+   Each word counts as "learned" once answered correctly LEARN_TARGET times
+   across the study modes. Lower it to 2 to match the other levels, or raise
+   it for a stricter bar. The weekly plan pairs new sets with review of the
+   sets learned earlier — spaced practice is what moves words into memory. */
+const LEARN_TARGET = 5;
+const TOTAL_WORDS = SETS.reduce((n,s)=>n+s.cards.length,0);
+const C1_WEEKS = [
+  { wk:1, learn:["greetings", "work-sched"], review:[] },
+  { wk:2, learn:["small-talk", "workplace"], review:["greetings", "work-sched"] },
+  { wk:3, learn:["negotiating", "apologies"], review:["greetings", "work-sched", "small-talk", "workplace"] },
+  { wk:4, learn:["health", "feelings"], review:["greetings", "work-sched", "small-talk", "workplace", "negotiating", "apologies"] },
+  { wk:5, learn:["stress", "present-perfect"], review:["greetings", "work-sched", "small-talk", "workplace", "negotiating", "apologies", "health", "feelings"] },
+  { wk:6, learn:["healthcare", "habits"], review:["greetings", "work-sched", "small-talk", "workplace", "negotiating", "apologies", "health", "feelings", "stress", "present-perfect"] },
+  { wk:7, learn:["jobsearch", "resumes", "interviews"], review:["greetings", "work-sched", "small-talk", "workplace", "negotiating", "apologies", "health", "feelings", "stress", "present-perfect", "healthcare", "habits"] },
+  { wk:8, learn:["strengths", "weaknesses"], review:["greetings", "work-sched", "small-talk", "workplace", "negotiating", "apologies", "health", "feelings", "stress", "present-perfect", "healthcare", "habits", "jobsearch", "resumes", "interviews"] },
+];
+const $ = (id) => document.getElementById(id);
+const app = $("app");
+
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* ---- audio: speak a word using the browser's built-in voice (no files, works offline) ---- */
+function canSpeak(){ return typeof window!=="undefined" && "speechSynthesis" in window; }
+function speak(text){
+  try{
+    if(!canSpeak()) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text));
+    u.lang="en-US"; u.rate=.95;
+    speechSynthesis.speak(u);
+  }catch(e){ /* audio is best-effort; never blocks the student */ }
+}
+
+/* ---- speaking practice: recognise the student's voice (Chrome/Safari, needs mic + internet) ---- */
+function canRecognize(){ return typeof window!=="undefined" && !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function listenOnce(onResult,onError){
+  try{
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const r=new SR(); r.lang="en-US"; r.interimResults=false; r.maxAlternatives=4;
+    let got=false;
+    r.onresult=(e)=>{ got=true; const alts=[]; const R=e.results[0]; for(let i=0;i<R.length;i++) alts.push(R[i].transcript); onResult(alts); };
+    r.onerror=(e)=>{ onError&&onError(e.error||"error"); };
+    r.onend=()=>{ if(!got) onError&&onError("no-speech"); };
+    r.start();
+    return r;
+  }catch(e){ onError&&onError("unsupported"); return null; }
+}
+function normalizeSpeech(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+function speechMatches(term,alts){
+  const t=normalizeSpeech(term); const tT=t.split(" ").filter(Boolean);
+  return alts.some(a=>{
+    const n=normalizeSpeech(a); if(!n) return false;
+    if(n===t) return true;
+    const nT=n.split(" ");
+    if(tT.length===1) return nT.includes(t);               // single word: must be said
+    const hit=tT.filter(x=>nT.includes(x)).length;         // phrase: most words present
+    return hit>=Math.ceil(tT.length*0.6);
+  });
+}
+
+/* ---- progress: stored per set in the browser ---- */
+function progKey(setId){return "sqa_vocab_b2_"+setId;}
+function loadProg(setId){
+  try { return JSON.parse(localStorage.getItem(progKey(setId))) || {}; }
+  catch(e){ return {}; }
+}
+function saveProg(setId,p){
+  try { localStorage.setItem(progKey(setId), JSON.stringify(p)); }
+  catch(e){ /* storage unavailable — tool still works for the session */ }
+}
+function bumpProg(setId,term,correct){
+  const p=loadProg(setId);
+  const c=p[term]||{seen:0,correct:0};
+  p[term]={seen:c.seen+1,correct:c.correct+(correct?1:0)};
+  saveProg(setId,p);
+}
+function learnedCount(set){
+  const p=loadProg(set.id);
+  return set.cards.filter(c=>p[c.term]&&p[c.term].correct>=LEARN_TARGET).length;
+}
+
+/* ---- Google Form reporting ---- */
+function reportScore(setName,scoreText){
+  if(!FORM_CONFIG.enabled) return;
+  try{
+    const name=(window.__studentName||"").trim();
+    const u="https://docs.google.com/forms/d/e/"+FORM_CONFIG.formId+"/formResponse";
+    const f=new FormData();
+    f.append(FORM_CONFIG.entryName,name);
+    f.append(FORM_CONFIG.entrySet,setName);
+    f.append(FORM_CONFIG.entryScore,scoreText);
+    fetch(u,{method:"POST",body:f,mode:"no-cors"});
+  }catch(e){ /* reporting is best-effort; never blocks the student */ }
+}
+
+/* ---- router ---- */
+let STATE={name:"home"};
+function go(s){STATE=s;render();}
+
+function render(){
+  const v=STATE.name;
+  if(v==="home")        renderHome();
+  else if(v==="modes")  renderModes();
+  else if(v==="flash")  renderFlash();
+  else if(v==="quiz")   renderQuiz();
+  else if(v==="match")  renderMatch();
+  else if(v==="listen") renderListen();
+  else if(v==="list")   renderList();
+  else if(v==="recall") renderRecall();
+  else if(v==="cloze")  renderCloze();
+  else if(v==="plan")   renderPlan();
+}
+
+/* ---- HOME: pick a set ---- */
+function renderHome(){
+  $("head-pill").textContent="Level B2";
+  let html=`<h1 class="page rise">Vocabulary practice</h1>
+    <p class="lead rise">Choose a set to study. Seven ways to practise each one — flashcards, quiz, listening, matching, word list, recall, and fill the blank. Your progress is saved on this device.</p>
+    <button class="set-card rise" style="background:var(--moss);border-color:var(--moss)" onclick='go({name:"plan"})'>
+      <span class="set-badge" style="background:rgba(255,255,255,.18)">📅</span>
+      <span>
+        <span class="set-name" style="color:#fff">8-Week Study Plan</span>
+        <span class="set-meta" style="color:rgba(255,255,255,.82)">Your goal: all ${TOTAL_WORDS} words in 8 weeks · tap to see this week</span>
+      </span>
+      <span class="set-arrow" style="color:#fff">→</span>
+    </button>
+    <div class="rise">`;
+  SETS.forEach((set,i)=>{
+    const color=SET_COLORS[i%SET_COLORS.length];
+    const learned=learnedCount(set);
+    const kind=set.kind==="verb"?"past tense":set.type==="image"?"picture set":set.type==="color"?"color set":"definitions";
+    html+=`<button class="set-card" onclick='go({name:"modes",setId:"${set.id}"})'>
+      <span class="set-badge" style="background:${color}">${i+1}</span>
+      <span>
+        <span class="set-name">${esc(set.name)}</span>
+        <span class="set-meta">${set.cards.length} words · ${kind} · ${learned}/${set.cards.length} learned</span>
+      </span>
+      <span class="set-arrow" style="color:${color}">→</span>
+    </button>`;
+  });
+  html+=`</div>`;
+  app.innerHTML=html;
+}
+
+/* ---- MODES: pick how to study ---- */
+function renderModes(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  $("head-pill").textContent=set.name.split("·").pop().trim();
+  const modes=[
+    {key:"flash",name:"Flashcards",desc:set.kind==="verb"?"Flip each card to see the past tense.":"Flip each card to see the meaning.",color:"var(--moss)",fg:"#fff"},
+    {key:"quiz",name:"Quiz",desc:"Pick the right answer. Four choices.",color:"var(--clay)",fg:"#fff"},
+    {key:"match",name:"Matching",desc:set.kind==="verb"?"Pair each verb with its past tense.":"Pair each word with its meaning.",color:"var(--gold)",fg:"var(--ink)"},
+    {key:"listen",name:"Listening",desc:"Hear the word, then pick it.",color:"var(--slate)",fg:"#fff"},
+    {key:"list",name:"Word list",desc:"See every word and meaning on one page.",color:"var(--ink)",fg:"#fff"},
+    {key:"recall",name:"Recall",desc:"Read the meaning and type the word from memory.",color:"#8a5a44",fg:"#fff"},
+    {key:"cloze",name:"Fill the blank",desc:"Read a sentence and type the missing word.",color:"#3f7068",fg:"#fff"},
+  ];
+  let html=`<div class="topbar rise">
+      <span class="label">${esc(set.name)} · ${set.cards.length} words</span>
+      <button class="exit" onclick='go({name:"home"})'>← All sets</button>
+    </div>
+    <h1 class="page rise">How do you want to study?</h1>
+    <div class="mode-grid rise">`;
+  modes.forEach(m=>{
+    html+=`<button class="mode-card" onclick='go({name:"${m.key}",setId:"${set.id}"})'>
+      <span class="mode-letter" style="background:${m.color};color:${m.fg}">${m.name[0]}</span>
+      <span>
+        <span class="mode-name">${m.name}</span>
+        <span class="mode-desc">${m.desc}</span>
+      </span>
+      <span class="set-arrow" style="margin-left:auto;color:${m.color}">→</span>
+    </button>`;
+  });
+  html+=`</div>`;
+  if(learnedCount(set)>0){
+    html+=`<button class="reset" onclick='resetSet("${set.id}")'>Reset my progress for this set</button>`;
+  }
+  app.innerHTML=html;
+}
+function resetSet(id){ saveProg(id,{}); go({name:"modes",setId:id}); }
+
+/* ---- the meaning side renderer ----
+   Handles four cases, in priority order:
+     1. card.img === "svg"  -> inline illustration from SVG_ART
+     2. card.swatch         -> a solid color square (Colors set)
+     3. card.img (filename) -> external image from images/ folder
+     4. otherwise           -> the definition text
+   size: "lg" (flashcard back), "md" (quiz option), "sm" (match tile)
+*/
+function meaningHTML(card,size){
+  const dim = size==="lg" ? 150 : size==="md" ? 78 : 56;
+  // 1. embedded SVG illustration — by explicit 'art' key, then term, then def
+  if(card.img==="svg"){
+    const art = SVG_ART[card.art] || SVG_ART[card.term] || SVG_ART[card.def];
+    if(art){
+      return `<span class="art" style="width:${dim}px;height:${dim}px;display:inline-block">${art}</span>`;
+    }
+  }
+  // 2. color swatch (drawn, no file needed)
+  if(card.swatch){
+    const stroke = card.swatch.toLowerCase()==="#fbfaf6" ? "var(--line)" : "transparent";
+    return `<span class="swatch" style="width:${dim}px;height:${dim}px;background:${esc(card.swatch)};border:2px solid ${stroke}"></span>`;
+  }
+  // 3. external image file
+  if(card.img){
+    return `<img class="card-img" src="images/${esc(card.img)}" alt="${esc(card.def)}" />`;
+  }
+  // 4. plain text definition — render short numbers extra-large
+  const isShortNumber = /^\d{1,4}$/.test(String(card.def).trim());
+  if(size==="lg" && isShortNumber){
+    return `<span class="def-num">${esc(card.def)}</span>`;
+  }
+  return `<span class="${size==='lg'?'def-lg':''}">${esc(card.def)}</span>`;
+}
+/* does this set show a visual (illustration or swatch) on the meaning side? */
+function setIsVisual(set){
+  return set.type==="image" || set.type==="color";
+}
+
+/* renders the MEANING side as a quiz QUESTION (cream background, dark ink).
+   Used by the quiz, which asks meaning → word for faster classroom pacing. */
+function questionHTML(card){
+  // 1. embedded SVG illustration
+  if(card.img==="svg"){
+    const art = SVG_ART[card.art] || SVG_ART[card.term] || SVG_ART[card.def];
+    if(art) return `<span class="art" style="width:150px;height:150px;display:inline-block;margin-top:8px">${art}</span>`;
+  }
+  // 2. color swatch
+  if(card.swatch){
+    const stroke = card.swatch.toLowerCase()==="#fbfaf6" ? "var(--line)" : "transparent";
+    return `<span class="swatch" style="width:150px;height:150px;background:${esc(card.swatch)};border:2px solid ${stroke};margin-top:8px"></span>`;
+  }
+  // 3. external image file
+  if(card.img){
+    return `<img class="card-img" src="images/${esc(card.img)}" alt="${esc(card.def)}" />`;
+  }
+  // 4. short numeric definition rendered extra-large (Numbers set)
+  const isShortNumber = /^\d{1,4}$/.test(String(card.def).trim());
+  if(isShortNumber){
+    return `<div style="font-family:var(--font-display);font-size:84px;font-weight:700;line-height:1;color:var(--ink);text-align:center;margin-top:8px">${esc(card.def)}</div>`;
+  }
+  // 5. plain text definition
+  return `<div style="font-family:var(--font-display);font-size:22px;font-weight:500;line-height:1.4;color:var(--ink);text-align:center;margin:10px 4px 0">${esc(card.def)}</div>`;
+}
+
+/* ---- FILL THE BLANK (cloze): sentence with the word removed -> type it ---- */
+function clozeText(ex,term){
+  const e=clozeTarget(term).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return ex.replace(new RegExp(e,'i'),'\u2003______\u2003');
+}
+function renderCloze(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const order=shuffle(set.cards.filter(c=>c.ex));
+  if(order.length===0){
+    app.innerHTML=`<div class="topbar"><span class="label">${esc(set.name)}</span><button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>\u2715 Exit</button></div><div class="qcard rise" style="text-align:center"><p class="lead">This set has no example sentences yet.</p></div>`;
+    return;
+  }
+  let i=0,score=0,answered=false;
+  function draw(){
+    const card=order[i];
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">Sentence ${i+1} of ${order.length}</span>
+        <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>\u2715 Exit</button>
+      </div>
+      <div class="bar"><i style="width:${(i/order.length)*100}%;background:#3f7068"></i></div>
+      <div class="qcard rise" style="text-align:center">
+        <span class="kicker" style="color:var(--dim)">Type the missing word</span>
+        <div style="font-family:var(--font-display);font-size:21px;font-weight:500;line-height:1.55;color:var(--ink);margin:12px 4px 0">${esc(clozeText(card.ex,card.term)).replace(/______/g,'<span style="color:#3f7068;font-weight:700">______</span>')}</div>
+        <input id="cloze-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="Type the word\u2026"
+          style="margin-top:18px;width:100%;max-width:340px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:var(--font-body);font-size:17px;text-align:center;background:var(--paper);color:var(--ink)" />
+        <div id="cloze-fb" style="min-height:22px;margin-top:12px;font-size:14px;font-weight:600"></div>
+      </div>
+      <div id="next-slot" style="text-align:center"><button class="btn-dark rise" id="check-btn">Check</button></div>`;
+    const inp=$("cloze-input"); if(inp) inp.focus();
+    inp.onkeydown=(e)=>{ if(e.key==="Enter"){ e.preventDefault(); if(!answered){ check(); } else { const n=$("next-btn"); if(n) n.click(); } } };
+    $("check-btn").onclick=check;
+    function check(){
+      if(answered) return;
+      const typed=(inp.value||"").trim();
+      if(!typed){ inp.focus(); return; }
+      answered=true; inp.disabled=true;
+      const forms=termForms(card.term).map(normalizeSpeech);
+      const ta=normalizeSpeech(typed);
+      const exact=forms.includes(ta);
+      const correct=exact||forms.some(b=>b.length>=4&&lev(ta,b)<=1);
+      const close=correct&&!exact;
+      if(correct) score++;
+      bumpProg(set.id,card.term,correct);
+      const fb=$("cloze-fb");
+      if(exact){ fb.style.color="var(--moss)"; fb.innerHTML=`\u2713 Correct \u2014 <b>${esc(clozeTarget(card.term))}</b>`; }
+      else if(close){ fb.style.color="#9a7b18"; fb.innerHTML=`\u2713 Almost \u2014 spelling: <b>${esc(clozeTarget(card.term))}</b>`; }
+      else { fb.style.color="var(--clay)"; fb.innerHTML=`\u2715 The word is <b>${esc(clozeTarget(card.term))}</b>`; }
+      const last=i+1>=order.length;
+      $("next-slot").innerHTML=`<button class="btn-dark rise" id="next-btn">${last?"See results":"Next sentence"}</button>`;
+      $("next-btn").onclick=()=>{
+        if(last){
+          showResult({title:"Fill the blank complete",lines:[`You got ${score} out of ${order.length}`],
+            setId:set.id, report:{setName:set.name,scoreText:score+"/"+order.length}});
+        } else { answered=false; i++; draw(); }
+      };
+      $("next-btn").focus();
+    }
+  }
+  draw();
+}
+
+/* ---- term forms: accept "to X"/"X", either side of a slash, drop (notes) ---- */
+function baseTerm(term){ return String(term).replace(/\s*\([^)]*\)\s*/g," ").trim(); }
+function termForms(term){
+  const full=String(term).trim(), base=baseTerm(term);
+  const parts=base.split("/").map(s=>s.trim()).filter(Boolean);
+  const forms=new Set([full, base, ...parts]);
+  [base, ...parts].forEach(p=>{ if(/^to\s+/i.test(p)) forms.add(p.replace(/^to\s+/i,"").trim()); });
+  return [...forms].filter(Boolean);
+}
+function clozeTarget(term){
+  const base=baseTerm(term);
+  let t=base.split("/")[0].trim().replace(/^to\s+/i,"").trim();
+  return t||base;
+}
+
+/* ---- RECALL: read the meaning, type the word (productive recall for advanced learners) ---- */
+function lev(a,b){
+  a=a||"";b=b||"";const m=a.length,n=b.length;
+  const d=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=0;i<=m;i++)d[i][0]=i;
+  for(let j=0;j<=n;j++)d[0][j]=j;
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return d[m][n];
+}
+function renderRecall(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const order=shuffle(set.cards);
+  let i=0,score=0,answered=false;
+  function draw(){
+    const card=order[i];
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">Word ${i+1} of ${order.length}</span>
+        <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>\u2715 Exit</button>
+      </div>
+      <div class="bar"><i style="width:${(i/order.length)*100}%;background:#8a5a44"></i></div>
+      <div class="qcard rise" style="text-align:center">
+        <span class="kicker" style="color:var(--dim)">Type the word that fits this meaning</span>
+        ${questionHTML(card)}
+        <input id="recall-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="Type the word\u2026"
+          style="margin-top:18px;width:100%;max-width:340px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font-family:var(--font-body);font-size:17px;text-align:center;background:var(--paper);color:var(--ink)" />
+        <div id="recall-fb" style="min-height:22px;margin-top:12px;font-size:14px;font-weight:600"></div>
+      </div>
+      <div id="next-slot" style="text-align:center"><button class="btn-dark rise" id="check-btn">Check</button></div>`;
+    const inp=$("recall-input"); if(inp) inp.focus();
+    inp.onkeydown=(e)=>{ if(e.key==="Enter"){ e.preventDefault(); if(!answered){ check(); } else { const n=$("next-btn"); if(n) n.click(); } } };
+    $("check-btn").onclick=check;
+    function check(){
+      if(answered) return;
+      const typed=(inp.value||"").trim();
+      if(!typed){ inp.focus(); return; }
+      answered=true; inp.disabled=true;
+      const forms=termForms(card.term).map(normalizeSpeech);
+      const ta=normalizeSpeech(typed);
+      const exact=forms.includes(ta);
+      const correct=exact||forms.some(b=>b.length>=4&&lev(ta,b)<=1);
+      const close=correct&&!exact;
+      if(correct) score++;
+      bumpProg(set.id,card.term,correct);
+      const fb=$("recall-fb");
+      if(exact){ fb.style.color="var(--moss)"; fb.textContent="\u2713 Correct!"; }
+      else if(close){ fb.style.color="#9a7b18"; fb.innerHTML=`\u2713 Almost \u2014 spelling: <b>${esc(card.term)}</b>`; }
+      else { fb.style.color="var(--clay)"; fb.innerHTML=`\u2715 The word is <b>${esc(card.term)}</b>`; }
+      const last=i+1>=order.length;
+      $("next-slot").innerHTML=`<button class="btn-dark rise" id="next-btn">${last?"See results":"Next word"}</button>`;
+      $("next-btn").onclick=()=>{
+        if(last){
+          showResult({title:"Recall complete",lines:[`You recalled ${score} out of ${order.length}`],
+            setId:set.id, report:{setName:set.name,scoreText:score+"/"+order.length}});
+        } else { answered=false; i++; draw(); }
+      };
+      $("next-btn").focus();
+    }
+  }
+  draw();
+}
+
+/* ---- WORD LIST: every word + meaning on one page ---- */
+function renderList(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const verb=set.kind==="verb";
+  const visual=setIsVisual(set);
+  let rows="";
+  set.cards.forEach((c,idx)=>{
+    const hasArt = visual && c.img==="svg";
+    const thumb = hasArt
+      ? `<span style="flex:0 0 56px;display:inline-flex;align-items:center;justify-content:center">${meaningHTML(c,"sm")}</span>`
+      : `<span style="flex:0 0 0"></span>`;
+    rows += `<div style="display:flex;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line)">
+        ${thumb}
+        <span style="flex:0 0 34%;min-width:92px;font-family:var(--font-display);font-weight:600;font-size:17px;line-height:1.2">${esc(c.term)}</span>
+        <span style="flex:1;color:var(--ink);font-size:14px;line-height:1.45">${esc(c.def)}</span>
+        ${canSpeak()?`<button class="speak" id="lw-${idx}" style="flex:0 0 auto;padding:6px 11px;font-size:13px" aria-label="Hear ${esc(c.term)}">\u{1F50A}</button>`:""}
+      </div>`;
+  });
+  app.innerHTML=`
+    <div class="topbar">
+      <span class="label">${esc(set.name)} \u00b7 ${set.cards.length} words</span>
+      <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>\u2715 Exit</button>
+    </div>
+    <h1 class="page rise" style="font-size:24px;margin:18px 0 6px">All words</h1>
+    <p class="lead" style="margin-bottom:14px;font-size:13.5px">${verb?"Each verb with its past tense.":"Every word in this set with its meaning."}${canSpeak()?" Tap \u{1F50A} to hear a word.":""}</p>
+    <div class="rise" style="background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:6px 16px">${rows}</div>`;
+  if(canSpeak()){
+    set.cards.forEach((c,idx)=>{ const b=$("lw-"+idx); if(b) b.onclick=()=>speak(c.term); });
+  }
+}
+
+/* ---- FLASHCARDS ---- */
+function renderFlash(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const order=shuffle(set.cards);
+  let i=0,flipped=false,know=0,learn=0;
+
+  function draw(){
+    const card=order[i];
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">Card ${i+1} of ${order.length}</span>
+        <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>✕ Exit</button>
+      </div>
+      <div class="bar"><i style="width:${(i/order.length)*100}%"></i></div>
+      <div class="flip-outer" id="flip-outer">
+        <div class="flip" id="flip">
+          <div class="face front">
+            <span class="kicker" style="color:var(--dim)">${set.kind==="verb"?"Verb":"Word"}</span>
+            <span class="term-lg">${esc(card.term)}</span>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
+              <button class="speak" id="say-front">🔊 Hear it</button>
+              ${canRecognize()?`<button class="speak" id="say-it" style="background:var(--clay);color:#fff;border-color:var(--clay)">🎤 Say it</button>`:""}
+            </div>
+            <span id="say-result" style="min-height:17px;margin-top:8px;font-size:12.5px;font-weight:600"></span>
+            <span style="margin-top:6px;font-size:12.5px;color:var(--dim)">tap card to flip</span>
+          </div>
+          <div class="face back">
+            <span class="kicker" style="color:rgba(255,255,255,.7)">${set.kind==="verb"?"Past tense":"Meaning"}</span>
+            ${meaningHTML(card,"lg")}
+            ${card.ex?`<div style="margin-top:14px;font-size:13.5px;font-style:italic;color:rgba(255,255,255,.92);max-width:34ch;line-height:1.5">\u201c${esc(card.ex)}\u201d</div>`:""}
+            ${canSpeak()?`<button class="speak" id="say-back" style="margin-top:14px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.55)">🔊 Hear it</button>`:""}
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-learn" id="b-learn">Still learning</button>
+        <button class="btn btn-know" id="b-know">I know this</button>
+      </div>`;
+    $("flip-outer").onclick=()=>{flipped=!flipped;$("flip").classList.toggle("on",flipped);};
+    const sf=$("say-front"); if(sf) sf.onclick=(e)=>{ e.stopPropagation(); speak(order[i].term); };
+    const sb=$("say-back"); if(sb) sb.onclick=(e)=>{ e.stopPropagation(); speak(order[i].def); };
+    const si=$("say-it");
+    if(si) si.onclick=(e)=>{
+      e.stopPropagation();
+      const res=$("say-result");
+      si.textContent="🎤 Listening…"; si.disabled=true;
+      res.style.color="var(--dim)"; res.textContent="";
+      listenOnce(
+        (alts)=>{
+          si.textContent="🎤 Say it"; si.disabled=false;
+          if(speechMatches(order[i].term,alts)){
+            res.style.color="var(--moss)"; res.textContent="\u2713 Nice \u2014 that sounded right!";
+          } else {
+            res.style.color="var(--clay)"; res.textContent="I heard: \u201c"+(alts[0]||"")+"\u201d \u2014 try again";
+          }
+        },
+        (err)=>{
+          si.textContent="🎤 Say it"; si.disabled=false; res.style.color="var(--clay)";
+          res.textContent = (err==="not-allowed"||err==="service-not-allowed") ? "Allow microphone access to practise speaking."
+            : err==="no-speech" ? "Didn't catch that \u2014 tap and try again."
+            : "Speech practice needs Chrome or Safari with a mic.";
+        }
+      );
+    };
+    $("b-learn").onclick=()=>mark(false);
+    $("b-know").onclick=()=>mark(true);
+  }
+  function mark(knows){
+    bumpProg(set.id,order[i].term,knows);
+    knows?know++:learn++;
+    if(i+1>=order.length){
+      showResult({
+        title:"Flashcards complete",
+        lines:[`${know} marked as known`,`${learn} still learning`],
+        setId:set.id,
+      });
+    } else {
+      flipped=false;i++;draw();
+    }
+  }
+  draw();
+}
+
+/* ---- QUIZ ---- */
+function renderQuiz(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const order=shuffle(set.cards);
+  const optionSets=order.map(c=>{
+    const wrong=shuffle(set.cards.filter(x=>x.term!==c.term)).slice(0,3);
+    return shuffle([c,...wrong]);
+  });
+  let i=0,score=0,picked=false;
+
+  function draw(){
+    const card=order[i],opts=optionSets[i];
+    let optsHtml="";
+    opts.forEach((o,idx)=>{
+      optsHtml+=`<button class="opt" id="opt-${idx}" data-term="${esc(o.term)}">${optLabel(o)}</button>`;
+    });
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">Question ${i+1} of ${order.length}</span>
+        <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>✕ Exit</button>
+      </div>
+      <div class="bar"><i style="width:${(i/order.length)*100}%;background:var(--clay)"></i></div>
+      <div class="qcard rise" style="text-align:center">
+        <span class="kicker" style="color:var(--dim)">${set.kind==="verb"?"What is the past tense?":"Which word is this?"}</span>
+        ${set.kind==="verb"?`<div class="qword">${esc(card.term)}</div>`:questionHTML(card)}
+        <div class="opts" style="margin-top:20px;text-align:left">${optsHtml}</div>
+      </div>
+      <div id="next-slot"></div>`;
+    opts.forEach((o,idx)=>{ $("opt-"+idx).onclick=()=>choose(idx,opts); });
+  }
+  function optLabel(o){
+    return set.kind==="verb"?esc(o.def):esc(o.term);
+  }
+  function choose(idx,opts){
+    if(picked)return;
+    picked=true;
+    const chosen=opts[idx],card=order[i];
+    const correct=chosen.term===card.term;
+    if(correct)score++;
+    bumpProg(set.id,card.term,correct);
+    opts.forEach((o,k)=>{
+      const el=$("opt-"+k);
+      if(o.term===card.term){el.classList.add("correct");el.innerHTML+=' <span class="tick">✓</span>';}
+      else if(k===idx){el.classList.add("wrong");el.innerHTML+=' <span class="tick">✕</span>';}
+    });
+    const last=i+1>=order.length;
+    $("next-slot").innerHTML=`<button class="btn-dark rise" id="next-btn">${last?"See results":"Next question"}</button>`;
+    $("next-btn").onclick=()=>{
+      if(last){
+        showResult({
+          title:"Quiz complete",
+          lines:[`You scored ${score} out of ${order.length}`],
+          setId:set.id,
+          report:{setName:set.name,scoreText:score+"/"+order.length},
+        });
+      } else { picked=false;i++;draw(); }
+    };
+  }
+  draw();
+}
+
+/* ---- LISTENING (audio of the word -> pick the written word) ---- */
+function renderListen(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const order=shuffle(set.cards);
+  const optionSets=order.map(c=>{
+    const wrong=shuffle(set.cards.filter(x=>x.term!==c.term)).slice(0,3);
+    return shuffle([c,...wrong]);
+  });
+  let i=0,score=0,picked=false;
+
+  function draw(){
+    const card=order[i],opts=optionSets[i];
+    let optsHtml="";
+    opts.forEach((o,idx)=>{
+      optsHtml+=`<button class="opt" id="opt-${idx}" data-term="${esc(o.term)}">${esc(o.term)}</button>`;
+    });
+    const noAudio = canSpeak() ? "" : `<p class="lead" style="font-size:12.5px;color:var(--clay);margin:8px 0 0">Audio isn't available on this browser — try Chrome or Safari.</p>`;
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">Word ${i+1} of ${order.length}</span>
+        <button class="exit" onclick='go({name:"modes",setId:"${set.id}"})'>✕ Exit</button>
+      </div>
+      <div class="bar"><i style="width:${(i/order.length)*100}%;background:var(--slate)"></i></div>
+      <div class="qcard rise" style="text-align:center">
+        <span class="kicker" style="color:var(--dim)">Listen, then choose the word</span>
+        <button class="listen-big" id="listen-btn" aria-label="Play the word">🔊<span>Tap to hear</span></button>
+        ${noAudio}
+        <div class="opts" style="margin-top:20px;text-align:left">${optsHtml}</div>
+      </div>
+      <div id="next-slot"></div>`;
+    $("listen-btn").onclick=()=>speak(card.term);
+    speak(card.term);  // auto-play on arrival
+    opts.forEach((o,idx)=>{ $("opt-"+idx).onclick=()=>choose(idx,opts); });
+  }
+  function choose(idx,opts){
+    if(picked)return;
+    picked=true;
+    const chosen=opts[idx],card=order[i];
+    const correct=chosen.term===card.term;
+    if(correct)score++;
+    bumpProg(set.id,card.term,correct);
+    opts.forEach((o,k)=>{
+      const el=$("opt-"+k);
+      if(o.term===card.term){el.classList.add("correct");el.innerHTML+=' <span class="tick">✓</span>';}
+      else if(k===idx){el.classList.add("wrong");el.innerHTML+=' <span class="tick">✕</span>';}
+    });
+    const last=i+1>=order.length;
+    $("next-slot").innerHTML=`<button class="btn-dark rise" id="next-btn">${last?"See results":"Next word"}</button>`;
+    $("next-btn").onclick=()=>{
+      if(last){
+        showResult({
+          title:"Listening complete",
+          lines:[`You scored ${score} out of ${order.length}`],
+          setId:set.id,
+        });
+      } else { picked=false;i++;draw(); }
+    };
+  }
+  draw();
+}
+
+/* ---- MATCHING ---- */
+function renderMatch(){
+  const set=SETS.find(s=>s.id===STATE.setId);
+  const pool=shuffle(set.cards).slice(0,Math.min(6,set.cards.length));
+  const terms=shuffle(pool),defs=shuffle(pool);
+  let selTerm=null,selDef=null,matched={},lock=false,ticks=0;
+  const timer=setInterval(()=>{ticks++;const t=$("match-time");if(t)t.textContent=ticks+"s";},1000);
+
+  function draw(){
+    let tHtml="",dHtml="";
+    terms.forEach((c,idx)=>{
+      const cls="tile term"+(matched[c.term]?" matched":"")+(selTerm===c.term?" sel":"");
+      tHtml+=`<button class="${cls}" id="t-${idx}" ${matched[c.term]?"disabled":""}>${esc(c.term)}</button>`;
+    });
+    defs.forEach((c,idx)=>{
+      const cls="tile def"+(matched[c.term]?" matched":"")+(selDef===c.term?" sel":"");
+      const inner=setIsVisual(set) ? meaningHTML(c,"sm") : esc(c.def);
+      dHtml+=`<button class="${cls}" id="d-${idx}" ${matched[c.term]?"disabled":""}>${inner}</button>`;
+    });
+    app.innerHTML=`
+      <div class="topbar">
+        <span class="label">${Object.keys(matched).length} of ${pool.length} matched · <span id="match-time">${ticks}s</span></span>
+        <button class="exit" onclick='exitMatch("${set.id}")'>✕ Exit</button>
+      </div>
+      <p class="lead" style="margin:14px 0 4px;font-size:13.5px">Tap a word, then tap its meaning. Wrong pairs flash and reset.</p>
+      <div class="match-grid">
+        <div class="match-col">${tHtml}</div>
+        <div class="match-col">${dHtml}</div>
+      </div>`;
+    terms.forEach((c,idx)=>{ const el=$("t-"+idx); if(el&&!matched[c.term]) el.onclick=()=>pick("term",c.term); });
+    defs.forEach((c,idx)=>{ const el=$("d-"+idx); if(el&&!matched[c.term]) el.onclick=()=>pick("def",c.term); });
+  }
+  function pick(kind,term){
+    if(lock)return;
+    if(kind==="term")selTerm=term; else selDef=term;
+    draw();
+    if(selTerm&&selDef){
+      if(selTerm===selDef){
+        matched[selTerm]=true;
+        bumpProg(set.id,selTerm,true);
+        selTerm=selDef=null;
+        if(Object.keys(matched).length===pool.length){
+          clearInterval(timer);
+          showResult({
+            title:"All matched",
+            lines:[`Finished in ${ticks} second${ticks===1?"":"s"}`,`${pool.length} pairs`],
+            setId:set.id,
+          });
+          return;
+        }
+        draw();
+      } else {
+        lock=true;
+        const ti=terms.findIndex(c=>c.term===selTerm);
+        const di=defs.findIndex(c=>c.term===selDef);
+        if($("t-"+ti))$("t-"+ti).classList.add("bad");
+        if($("d-"+di))$("d-"+di).classList.add("bad");
+        setTimeout(()=>{selTerm=selDef=null;lock=false;draw();},560);
+      }
+    }
+  }
+  window.exitMatch=(id)=>{clearInterval(timer);go({name:"modes",setId:id});};
+  draw();
+}
+
+/* ---- RESULT ---- */
+function showResult(o){
+  // Report once, when the student leaves the result screen, so the name they
+  // type below is included. Returning students (name already known) report
+  // immediately so a completed score is never lost.
+  let sent=false;
+  function submitOnce(){
+    if(sent || !o.report) return;
+    sent=true;
+    reportScore(o.report.setName,o.report.scoreText);
+  }
+  let nameField="";
+  if(FORM_CONFIG.enabled&&o.report){
+    nameField=`<div style="margin:18px auto 0;max-width:300px;text-align:left">
+      <label style="font-size:12.5px;color:var(--dim);font-weight:600">Your name (so your teacher sees this)</label>
+      <input class="name-input" id="stu-name" placeholder="Type your name"
+        value="${esc(window.__studentName||"")}" />
+    </div>`;
+  }
+  let lines=o.lines.map(l=>`<p>${esc(l)}</p>`).join("");
+  app.innerHTML=`<div class="result rise">
+    <div class="check">✓</div>
+    <h2>${esc(o.title)}</h2>
+    ${lines}
+    ${nameField}
+    <button class="btn-dark" id="res-modes" style="max-width:300px;margin:24px auto 0">Back to study modes</button>
+    <div><button class="reset" id="res-home">Choose a different set</button></div>
+  </div>`;
+  if(FORM_CONFIG.enabled&&o.report){
+    const ni=$("stu-name");
+    if(ni) ni.oninput=()=>{
+      window.__studentName=ni.value;
+      try{ localStorage.setItem("sqa_student_name",ni.value); }catch(e){}
+    };
+    if((window.__studentName||"").trim()) submitOnce();
+  }
+  $("res-modes").onclick=()=>{ submitOnce(); go({name:"modes",setId:o.setId}); };
+  $("res-home").onclick=()=>{ submitOnce(); go({name:"home"}); };
+}
+
+/* ---- 8-WEEK STUDY PLAN VIEW ---- */
+function setById(id){ return SETS.find(s=>s.id===id); }
+function getWeek(){ try{ return Math.min(8,Math.max(1, parseInt(localStorage.getItem("sqa_b2_week")||"1",10)||1)); }catch(e){ return 1; } }
+function setWeek(n){ try{ localStorage.setItem("sqa_b2_week",String(n)); }catch(e){} go({name:"plan"}); }
+function planTotals(ids){ let total=0,learned=0; ids.forEach(id=>{const s=setById(id); if(s){ total+=s.cards.length; learned+=learnedCount(s); }}); return {total,learned}; }
+function meterHTML(learned,total,color){
+  const pct=total?Math.round(learned/total*100):0;
+  return `<div class="bar" style="margin-top:8px"><i style="width:${pct}%;background:${color}"></i></div>
+    <div style="font-size:12px;color:var(--dim);margin-top:5px">${learned} of ${total} words learned \u00b7 ${pct}%</div>`;
+}
+function renderPlan(){
+  $("head-pill").textContent="8-Week Plan";
+  const wk=getWeek(), plan=C1_WEEKS[wk-1];
+  const grand=planTotals(SETS.map(s=>s.id)), goal=planTotals(plan.learn);
+
+  let sel="";
+  C1_WEEKS.forEach(w=>{
+    const on=w.wk===wk;
+    sel+=`<button onclick='setWeek(${w.wk})' style="flex:1;min-width:34px;padding:9px 0;border-radius:10px;border:1.5px solid ${on?'var(--moss)':'var(--line)'};background:${on?'var(--moss)':'var(--paper)'};color:${on?'#fff':'var(--ink)'};font-weight:700;font-family:var(--font-display);font-size:15px">${w.wk}</button>`;
+  });
+
+  let newCards="";
+  plan.learn.forEach(id=>{
+    const s=setById(id); if(!s) return;
+    const t=planTotals([id]);
+    newCards+=`<div class="set-card" style="display:block;cursor:default">
+      <div style="display:flex;align-items:baseline;gap:10px">
+        <span class="set-name">${esc(s.name)}</span>
+        <span class="set-meta" style="margin-left:auto">${s.cards.length} words</span>
+      </div>
+      ${meterHTML(t.learned,t.total,"var(--moss)")}
+      <button class="btn-dark" style="margin-top:12px;padding:11px" onclick='go({name:"modes",setId:"${s.id}"})'>Study this set \u2192</button>
+    </div>`;
+  });
+
+  let rev="";
+  if(plan.review.length){
+    plan.review.forEach(id=>{
+      const s=setById(id); if(!s) return;
+      const t=planTotals([id]);
+      rev+=`<button class="mode-card" style="padding:13px 16px" onclick='go({name:"modes",setId:"${s.id}"})'>
+        <span><span class="mode-name" style="font-size:15px">${esc(s.name)}</span>
+        <span class="mode-desc">${t.learned}/${t.total} learned \u00b7 tap to review</span></span>
+        <span class="set-arrow" style="margin-left:auto;color:var(--slate)">\u21bb</span>
+      </button>`;
+    });
+  } else {
+    rev=`<p class="lead" style="font-size:13.5px;margin:0">No review yet \u2014 this is your first week. Enjoy the fresh start.</p>`;
+  }
+
+  let road="";
+  C1_WEEKS.forEach(w=>{
+    const names=w.learn.map(id=>{const s=setById(id);return s?s.name:id;}).join(", ");
+    const cnt=planTotals(w.learn).total, on=w.wk===wk;
+    road+=`<div style="display:flex;gap:12px;align-items:flex-start;padding:11px 8px;border-bottom:1px solid var(--line);${on?'background:var(--moss-lt);border-radius:8px':''}">
+      <span style="flex:0 0 50px;font-family:var(--font-display);font-weight:700;color:${on?'var(--moss)':'var(--dim)'}">Wk ${w.wk}</span>
+      <span style="flex:1;font-size:13.5px;line-height:1.45"><b>${esc(names)}</b><span style="color:var(--dim)"> \u00b7 ${cnt} new${w.review.length?` \u00b7 review ${w.review.length} earlier set${w.review.length>1?'s':''}`:''}</span></span>
+    </div>`;
+  });
+
+  app.innerHTML=`
+    <div class="topbar rise">
+      <span class="label">8-week study plan</span>
+      <button class="exit" onclick='go({name:"home"})'>\u2190 All sets</button>
+    </div>
+    <h1 class="page rise" style="margin-bottom:6px">Your 8-week goal</h1>
+    <p class="lead rise">Learn all ${grand.total} words in 8 weeks \u2014 about ${Math.round(grand.total/8)} a week. Each week adds a little new vocabulary and reviews what came before, which is how the words stick.</p>
+
+    <div class="rise" style="background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:18px 20px">
+      <div style="font-family:var(--font-display);font-size:16px;font-weight:600">Overall progress</div>
+      ${meterHTML(grand.learned,grand.total,"var(--moss)")}
+    </div>
+
+    <h2 class="rise" style="font-family:var(--font-display);font-size:18px;font-weight:600;margin:26px 0 10px">Pick your week</h2>
+    <div class="rise" style="display:flex;gap:6px">${sel}</div>
+
+    <h2 class="rise" style="font-family:var(--font-display);font-size:18px;font-weight:600;margin:24px 0 4px">Week ${wk} \u00b7 new vocabulary</h2>
+    <p class="lead rise" style="margin-bottom:12px;font-size:13.5px">This week's goal: ${goal.total} new words \u2014 ${goal.learned} learned so far.</p>
+    <div class="rise">${newCards}</div>
+    ${meterHTML(goal.learned,goal.total,"var(--clay)")}
+
+    <h2 class="rise" style="font-family:var(--font-display);font-size:18px;font-weight:600;margin:26px 0 10px">Week ${wk} \u00b7 review</h2>
+    <div class="rise mode-grid">${rev}</div>
+
+    <h2 class="rise" style="font-family:var(--font-display);font-size:18px;font-weight:600;margin:28px 0 6px">The full roadmap</h2>
+    <div class="rise" style="background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:6px 16px">${road}</div>
+
+    <div class="note rise">
+      <strong style="font-family:var(--font-display)">How "learned" works:</strong>
+      a word turns green once you have answered it correctly ${LEARN_TARGET} times across the study modes. Short daily sessions of 15\u201320 minutes work best \u2014 revisit each set a day or two later, then again the next week.
+    </div>`;
+}
+
+/* ---- start ---- */
+try{ window.__studentName = localStorage.getItem("sqa_student_name") || ""; }catch(e){}
+render();
+</script>
+</body>
+</html>
